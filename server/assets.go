@@ -175,16 +175,7 @@ func (a *Assets) IsValidPicture(name string) bool {
 		return false
 	}
 
-	if config.pictures[name] {
-		return true
-	}
-
-	for _, prefix := range config.picturePrefixes {
-		if strings.HasPrefix(strings.ToLower(name), prefix) {
-			return true
-		}
-	}
-
-	return false
+	_, synced := syncedPictureEntry(name)
+	return synced
 }
 

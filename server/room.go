@@ -331,6 +331,10 @@ func (c *RoomClient) getPlayerData(client *RoomClient) {
 		return
 	}
 
+	if client.session.banned {
+		return
+	}
+
 	c.outbox <- buildMsg("c", client.session.id, client.session.uuid, client.session.rank, client.session.account, client.session.badge, client.session.medals[:])
 
 	// client.x and client.y get set at the same time
@@ -364,7 +368,7 @@ func (c *RoomClient) getPlayerData(client *RoomClient) {
 	}
 	for i, pic := range client.pictures {
 		if pic != nil {
-			c.outbox <- buildMsg("ap", client.session.id, i+1, pic.posX, pic.posY, pic.mapX, pic.mapY, pic.panX, pic.panY, pic.magnify, pic.topTrans, pic.bottomTrans, pic.red, pic.blue, pic.green, pic.saturation, pic.effectMode, pic.effectPower, pic.name, pic.useTransparentColor, pic.fixedToMap, pic.spritesheetCols, pic.spritesheetRows, pic.spritesheetFrame, pic.spritesheetSpeed, pic.spritesheetPlayOnce, pic.mapLayer, pic.battleLayer, pic.flags, pic.blendMode, pic.flipX, pic.flipY, pic.origin)
+			c.outbox <- buildMsg("ap", client.session.id, i+1, pic.posX, pic.posY, pic.mapX, pic.mapY, pic.panX, pic.panY, pic.magnify, pic.topTrans, pic.bottomTrans, pic.red, pic.green, pic.blue, pic.saturation, pic.effectMode, pic.effectPower, pic.name, pic.useTransparentColor, pic.fixedToMap, pic.spritesheetCols, pic.spritesheetRows, pic.spritesheetFrame, pic.spritesheetSpeed, pic.spritesheetPlayOnce, pic.mapLayer, pic.battleLayer, pic.flags, pic.blendMode, pic.flipX, pic.flipY, pic.origin)
 		}
 	}
 }

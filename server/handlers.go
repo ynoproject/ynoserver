@@ -299,8 +299,14 @@ func (c *RoomClient) handleP(msg []string) error {
 	}
 
 	id, errconv := strconv.Atoi(msg[1])
-	if errconv != nil || id <= 0 || id > maxPictures {
+	if errconv != nil {
 		return errconv
+	}
+	if id <= 0 || id > config.pictureLimit {
+		return errors.New("invalid picid")
+	}
+	if isShow && !isPictureIdUsed(msg[17], id) {
+		return errors.New("picid unused by picture")
 	}
 
 	posX, errconv := strconv.Atoi(msg[2])
@@ -480,8 +486,11 @@ func (c *RoomClient) handleRp(msg []string) error {
 	}
 
 	id, errconv := strconv.Atoi(msg[1])
-	if errconv != nil || id <= 0 || id > maxPictures {
+	if errconv != nil {
 		return errconv
+	}
+	if id <= 0 || id > config.pictureLimit {
+		return errors.New("invalid picid")
 	}
 
 	c.pictures[id-1] = nil

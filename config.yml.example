@@ -28,6 +28,13 @@
 ## Picture prefixes to sync in multiplayer
 #picture_prefixes: ""
 
+## Highest picture ID the game's engine allows (20, 40, 50 or 1000); defaults to 1000
+#picture_limit: 50
+
+## Picture IDs the game shows each picture_names or picture_prefixes entry at; unlisted entries allow any ID
+#picture_ids:
+#  sheep: "1"
+
 ## Battle Animation IDs to sync in multiplayer
 #battle_anim_ids: ""
 

@@ -36,6 +36,8 @@ type Config struct {
 	badSounds       map[string]bool
 	pictures        map[string]bool
 	picturePrefixes []string
+	pictureLimit    int
+	pictureIds      map[string]map[int]bool
 	battleAnimIds   map[int]bool
 
 	chatWebhook       string
@@ -73,11 +75,13 @@ type ConfigFile struct {
 	DbAddr string `yaml:"db_addr"`
 	DbName string `yaml:"db_name"`
 
-	SpRooms         string `yaml:"sp_rooms"`
-	BadSounds       string `yaml:"bad_sounds"`
-	PictureNames    string `yaml:"picture_names"`
-	PicturePrefixes string `yaml:"picture_prefixes"`
-	BattleAnimIds   string `yaml:"battle_anim_ids"`
+	SpRooms         string            `yaml:"sp_rooms"`
+	BadSounds       string            `yaml:"bad_sounds"`
+	PictureNames    string            `yaml:"picture_names"`
+	PicturePrefixes string            `yaml:"picture_prefixes"`
+	PictureLimit    int               `yaml:"picture_limit"`
+	PictureIds      map[string]string `yaml:"picture_ids"`
+	BattleAnimIds   string            `yaml:"battle_anim_ids"`
 
 	ChatWebhook       string `yaml:"chat_webhook"`
 	ScreenshotWebhook string `yaml:"screenshot_webhook"`
@@ -158,6 +162,29 @@ func parseConfigFile(filename string) *Config {
 		config.picturePrefixes = strings.Split(strings.ToLower(configFile.PicturePrefixes), ",")
 	}
 
+	config.pictureLimit = maxPictures
+	if limit := configFile.PictureLimit; limit > 0 && limit < maxPictures {
+		config.pictureLimit = limit
+	}
+
+	config.pictureIds = make(map[string]map[int]bool)
+	for entry, idList := range configFile.PictureIds {
+		if !config.pictures[entry] {
+			entry = strings.ToLower(entry)
+		}
+
+		ids := make(map[int]bool)
+		for idStr := range strings.SplitSeq(idList, ",") {
+			id, errconv := strconv.Atoi(idStr)
+			if errconv != nil {
+				continue
+			}
+
+			ids[id] = true
+		}
+		config.pictureIds[entry] = ids
+	}
+
 	config.battleAnimIds = make(map[int]bool)
 	if configFile.BattleAnimIds != "" {
 		for id := range strings.SplitSeq(configFile.BattleAnimIds, ",") {
@@ -206,4 +233,25 @@ func parseConfigFile(filename string) *Config {
 	config.vapidKeys.public = configFile.VapidKeys.Public
 
 	return &config
+}
+
+func syncedPictureEntry(name string) (string, bool) {
+	if config.pictures[name] {
+		return name, true
+	}
+
+	nameLower := strings.ToLower(name)
+	for _, prefix := range config.picturePrefixes {
+		if strings.HasPrefix(nameLower, prefix) {
+			return prefix, true
+		}
+	}
+
+	return "", false
+}
+
+func isPictureIdUsed(name string, id int) bool {
+	entry, _ := syncedPictureEntry(name)
+	ids, listed := config.pictureIds[entry]
+	return !listed || ids[id]
 }

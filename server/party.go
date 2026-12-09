@@ -103,7 +103,7 @@ func getPartyData(partyId int) (*Party, error) {
 	var hasOnlineMember bool
 	for _, member := range party.Members {
 		client, ok := clients.LoadOK(member.Uuid)
-		if !ok {
+		if !ok || client.banned {
 			member.Online = false
 
 			member.MapId = "0000"

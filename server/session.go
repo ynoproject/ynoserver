@@ -112,7 +112,7 @@ func joinSessionWs(conn *websocket.Conn, r *http.Request) {
 	c.name = pd.Name
 	c.rank = pd.Rank
 	c.badge = pd.Badge
-	c.banned = pd.Banned
+	c.banned = pd.Banned || isIpBanned(c.ip)
 	c.muted = pd.Muted
 
 	c.cacheParty() // don't log error because player is probably not in a party

@@ -105,7 +105,9 @@ func getPlayerFriendData(uuid string) (playerFriends []*PlayerFriend, err error)
 
 		if playerFriend.Accepted && playerFriend.Game == config.gameName {
 			client, ok := clients.LoadOK(playerFriend.Uuid)
-			if ok {
+			if ok && client.banned {
+				playerFriend.Online = false
+			} else if ok {
 				if client.system != "" {
 					playerFriend.SystemName = client.system
 				}
