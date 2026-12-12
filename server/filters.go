@@ -9,12 +9,18 @@ import (
 
 var (
 	wordFilter *regexp.Regexp
+	nameFilter *regexp.Regexp
 )
 
 func initFilters() {
 	var filter, err = loadFilter("filterwords.txt")
 	if err == nil {
 		wordFilter = filter
+	}
+
+	filter, err = loadFilter("filternames.txt")
+	if err == nil {
+		nameFilter = filter
 	}
 }
 
