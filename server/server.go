@@ -62,7 +62,6 @@ var (
 	}
 
 	isOkString = regexp.MustCompile("^[A-Za-z0-9]+$").MatchString
-	wordFilter *regexp.Regexp
 )
 
 func Start() {
@@ -88,7 +87,7 @@ func Start() {
 	setConditions()
 	setBadges()
 	setEventVms()
-	setWordFilter()
+	initFilters()
 
 	globalConditions = getGlobalConditions()
 
