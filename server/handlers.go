@@ -869,6 +869,10 @@ func (c *SessionClient) handleName(msg []string) error {
 		return errors.New("invalid name")
 	}
 
+	if nameFilter != nil && nameFilter.FindStringIndex(msg[1]) != nil {
+		return errors.New("invalid name")
+	}
+
 	c.name = msg[1]
 
 	if c.roomC != nil {
