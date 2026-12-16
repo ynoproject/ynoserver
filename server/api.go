@@ -133,8 +133,6 @@ func initApi() {
 
 	http.HandleFunc("/api/gamelocations", handleGameLocations)
 
-	http.HandleFunc("/api/screenshot", handleScreenshot)
-
 	http.HandleFunc("/api/explorer", handleExplorer)
 	http.HandleFunc("/api/explorercompletion", handleExplorerCompletion)
 	http.HandleFunc("/api/explorerlocations", handleExplorerLocations)
